@@ -40,6 +40,11 @@ const scissors = `<svg id="sc" class="art" viewBox="0 0 70 44">
 <g fill="none" stroke="#b8433a" stroke-width="5"><ellipse cx="14" cy="10" rx="10" ry="7" transform="rotate(20 14 10)"/><ellipse cx="14" cy="34" rx="10" ry="7" transform="rotate(-20 14 34)"/><path d="M23 14l8 7M23 30l8-7"/></g>
 <circle cx="33" cy="22" r="2.5" fill="#555"/></svg>`;
 
+document.head.insertAdjacentHTML('beforeend', `<style>
+#page{transition:transform .3s ease-out}
+#rope{z-index:6;transition:opacity .8s}
+#letter{left:11%;right:11%;top:18%;bottom:20%;padding:0 14px;background-attachment:local}
+</style>`);
 const page = document.createElement('div');
 page.id = 'page';
 page.innerHTML = tree('left:-18px', 135) + tree('left:74px', 88) + tree('right:-12px', 150) +
@@ -106,15 +111,24 @@ cv.onpointerdown = e => {
     cv.setPointerCapture(e.pointerId);
   }
 };
-cv.onpointermove = e => { if (finger) finger = {x:e.clientX, y:e.clientY}; };
-cv.onpointerup = cv.onpointercancel = () => {
-  if (finger && finger.y > h*0.48) {
+let pulled = 0;
+cv.onpointermove = e => {
+  if (!finger || opened) return;
+  finger = {x:e.clientX, y:e.clientY};
+  const k = Math.min(Math.max((finger.y - h*0.28)/(h*0.52), 0), 1);
+  if (k <= pulled) return;
+  pulled = k;
+  page.style.transform = `translateY(${-100*(1 - k)}%)`;
+  if (k === 1) {
     opened = true;
+    finger = null;
+    page.style.transform = '';
     page.classList.add('down');
-    setTimeout(() => cv.remove(), 3300);
+    cv.style.opacity = 0;
+    setTimeout(() => cv.remove(), 900);
   }
-  finger = null;
 };
+cv.onpointerup = cv.onpointercancel = () => finger = null;
 
 function swing() {
   appear = Math.min(appear + 0.012, 1);
