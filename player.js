@@ -74,7 +74,13 @@ window.onYouTubeIframeAPIReady = () => {
 };
 const api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
-document.head.appendChild(api);
+const later = setInterval(() => {
+  const rope = document.getElementById('rope');
+  if (page.classList.contains('down') || !rope || rope.style.display === 'block') {
+    clearInterval(later);
+    document.head.appendChild(api);
+  }
+}, 300);
 
 function begin() {
   play(0);
