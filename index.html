@@ -10,17 +10,64 @@ radial-gradient(ellipse at 20% 20%,rgba(72,49,130,.35),transparent 55%),
 radial-gradient(ellipse at 85% 75%,rgba(24,74,120,.3),transparent 55%),
 #010208}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#cover{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#010208;color:#fff;font:24px sans-serif}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="cover">دوسي هنا ✨</div>
 <script>
 const c = document.getElementById('c'), x = c.getContext('2d');
 const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
 c.width = W*d; c.height = H*d;
 x.scale(d, d);
 const rnd = (a, b) => a + Math.random()*(b - a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
 
+// ===== الصوت =====
+const ac = new (window.AudioContext || window.webkitAudioContext)();
+async function load(url) {
+  try {
+    const res = await fetch(url);
+    const buf = await ac.decodeAudioData(await res.arrayBuffer());
+    const data = buf.getChannelData(0), n = Math.floor(buf.sampleRate*0.05);
+    const env = [];
+    for (let i = 0; i < data.length; i += n) {
+      let s = 0, m = 0;
+      for (let j = i; j < i+n && j < data.length; j++) { s += data[j]*data[j]; m++; }
+      env.push(Math.sqrt(s/m));
+    }
+    let peak = 0;
+    for (const v of data) peak = Math.max(peak, Math.abs(v));
+    const max = Math.max(...env);
+    const first = Math.max(0, env.findIndex(v => v > max*0.08));
+    let last = env.length - 1;
+    while (last > first && env[last] < max*0.08) last--;
+    const hits = [];
+    let prevHit = -1;
+    for (let i = first; i <= last; i++) {
+      const t = (i - first)*0.05;
+      const rise = env[i] > 1.4*(env[i-1] || 0);
+      if (env[i] > max*0.35 && t - prevHit > (rise ? 0.2 : 0.5)) {
+        hits.push(t); prevHit = t;
+      }
+    }
+    return { buf, hits, offset: first*0.05, dur: (last - first + 1)*0.05,
+      gain: Math.min(0.9/(peak || 1), 25) };
+  } catch (e) { return null; }
+}
+function play(s) {
+  if (!s) return;
+  const src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = s.buf; g.gain.value = s.gain;
+  src.connect(g); g.connect(ac.destination);
+  src.start(0, s.offset);
+}
+let fuseS, boomS;
+const ready = Promise.all([load('fuse.m4a'), load('boom.m4a')])
+  .then(r => { fuseS = r[0]; boomS = r[1]; });
+
+// ===== النجوم والاسم =====
 const t = document.createElement('canvas');
 t.width = W; t.height = H;
 const tx = t.getContext('2d');
@@ -39,7 +86,6 @@ for (let y = 0; y < t.height; y += 3)
     if (on(i, y)) points.push([i, y]);
 points.sort(() => Math.random() - 0.5);
 
-// أسفل نقطة بحرف الواو
 const right = W/2 + tx.measureText('توته').width/2;
 const wl = right - tx.measureText('تو').width;
 let fx = wl, fy = 0;
@@ -59,7 +105,6 @@ for (let i = 0; i <= 100; i++) {
 
 const colors = ['#ffffff','#ffffff','#cfe0ff','#a9c4ff','#fff1d6'];
 const hot = ['#ff4d6d','#ffd166','#6ee7ff','#c084fc','#7cffb2','#ff9f43'];
-const pick = a => a[Math.floor(Math.random()*a.length)];
 const stars = [];
 for (let i = 0; i < 2500; i++) {
   const p = points[i % points.length];
@@ -76,8 +121,12 @@ function spark(px, py, speed, color, life) {
   const a = rnd(0,6.3), s = rnd(0.3,1)*speed;
   sparks.push({x:px, y:py, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:life, color:color});
 }
+function firework() {
+  const bx = rnd(W*0.15, W*0.85), by = rnd(H*0.12, H*0.6), col = pick(hot);
+  for (let i = 0; i < 110; i++) spark(bx, by, 6, col, rnd(1,2));
+}
 
-// عود الشخاط: نسحب من أي مكان
+// ===== عود الشخاط =====
 let mx = W*0.82, my = H*0.78, last = null;
 c.onpointerdown = e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
 c.onpointermove = e => {
@@ -103,7 +152,8 @@ function match(time) {
   x.beginPath(); x.ellipse(mx, my-13, h*0.5, h, 0, 0, 6.3); x.fill();
 }
 
-let start, prev, lit = 0, boom = 0, nextBurst = 0;
+// ===== الحركة =====
+let start, prev, lit = null, boom = null, hits = [];
 function draw(now) {
   start = start || now;
   const time = (now - start)/1000;
@@ -111,14 +161,13 @@ function draw(now) {
   prev = now;
 
   x.globalCompositeOperation = 'destination-out';
-  x.fillStyle = boom ? 'rgba(0,0,0,0.25)' : '#000';
+  x.fillStyle = boom !== null ? 'rgba(0,0,0,0.25)' : '#000';
   x.fillRect(0, 0, W, H);
   x.globalCompositeOperation = 'source-over';
-
   x.fillStyle = '#8fa3d9';
   for (const s of sky) x.fillRect(s[0], s[1], s[2], s[2]);
 
-  if (!boom) {
+  if (boom === null) {
     for (const s of stars) {
       let k = Math.min(Math.max((time - 3 - s.delay)/4.5, 0), 1);
       k = k*k*(3 - 2*k);
@@ -132,7 +181,7 @@ function draw(now) {
     x.globalAlpha = 1;
 
     if (time > 9) {
-      const burn = lit ? (time - lit)/5 : 0;
+      const burn = lit !== null ? (ac.currentTime - lit)/(fuseS ? fuseS.dur : 5) : 0;
       const end = Math.max(0, Math.round(100*(1 - burn)));
       const grow = Math.min((time - 9)/1.5, 1);
       x.strokeStyle = '#b08d57'; x.lineWidth = 3; x.lineCap = 'round';
@@ -140,13 +189,17 @@ function draw(now) {
       for (let i = 1; i <= end*grow; i++) x.lineTo(fuse[i][0], fuse[i][1]);
       x.stroke();
 
-      if (!lit && grow === 1 && Math.hypot(mx - fuse[100][0], my - 10 - fuse[100][1]) < 30)
-        lit = time;
-      if (lit) {
+      if (lit === null && grow === 1 && Math.hypot(mx - fuse[100][0], my - 10 - fuse[100][1]) < 30) {
+        lit = ac.currentTime;
+        play(fuseS);
+      }
+      if (lit !== null) {
         const p = fuse[end];
         for (let i = 0; i < 4; i++) spark(p[0], p[1], 3, pick(['#fff3b0','#ffb02e','#ff6a00']), 0.4);
         if (burn >= 1) {
-          boom = time;
+          boom = ac.currentTime;
+          play(boomS);
+          hits = boomS ? boomS.hits.slice() : [0, 0.5, 1, 1.5, 2, 2.5, 3];
           for (const s of stars) {
             const a = Math.atan2(s.ny - H*0.4, s.nx - W/2) + rnd(-0.8,0.8), v = rnd(1,10);
             sparks.push({x:s.nx, y:s.ny, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
@@ -156,10 +209,8 @@ function draw(now) {
       }
       match(time);
     }
-  } else if (time - boom < 6 && time > nextBurst) {
-    nextBurst = time + 0.45;
-    const bx = rnd(W*0.15, W*0.85), by = rnd(H*0.12, H*0.6), col = pick(hot);
-    for (let i = 0; i < 90; i++) spark(bx, by, 6, col, rnd(1,2));
+  } else {
+    while (hits.length && ac.currentTime - boom >= hits[0]) { hits.shift(); firework(); }
   }
 
   for (const s of sparks) {
@@ -174,7 +225,15 @@ function draw(now) {
   sparks = sparks.filter(s => s.life > 0);
   requestAnimationFrame(draw);
 }
-requestAnimationFrame(draw);
+
+const cover = document.getElementById('cover');
+cover.onclick = async () => {
+  ac.resume();
+  cover.textContent = '...';
+  await ready;
+  cover.remove();
+  requestAnimationFrame(draw);
+};
 </script>
 </body>
 </html>
