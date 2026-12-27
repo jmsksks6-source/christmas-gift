@@ -29,11 +29,10 @@ ${sock('left:16px', '#3d7054')}${sock('right:16px', '#c9853a')}
 <path fill="#e0ac3c" d="M60 100 38 90l3 22zM60 100l22-10-3 22z"/><circle fill="#e0ac3c" cx="60" cy="100" r="6"/></svg>
 <div id="card"><div id="q">توته، تحبيني؟ 🥺</div>
 <div id="btns"><button id="yes">yes</button><button id="no">no</button></div></div>
-<svg class="art2" width="100" viewBox="0 0 100 80">
-<path fill="#e9c9a0" d="M20 45 18 10l22 17q10-3 20 0l22-17-2 35q4 30-30 30T20 45"/>
-<path fill="#c0352b" d="M28 20Q48-8 72 16l8-4-3 14q-22-10-49-6"/><circle fill="#f4efe4" cx="82" cy="11" r="5"/>
-<circle fill="#3b2a22" cx="37" cy="45" r="3"/><circle fill="#3b2a22" cx="63" cy="45" r="3"/>
-<path fill="none" d="M44 56q6 6 6 0 0 6 6 0M28 55 6 52m22 9L8 66m64-11 22-3m-22 9 20 5"/></svg>`;
+<div id="catbox" style="position:relative;width:150px">
+<img src="cat.jpg" style="width:100%;display:block;filter:drop-shadow(3px 4px 1px #0004)">
+<svg id="catfx" style="position:absolute;inset:0" viewBox="0 0 100 100"></svg>
+</div>`;
 document.body.appendChild(ask);
 
 const msgs = [
@@ -45,18 +44,22 @@ const msgs = [
 ];
 let count = 0;
 const $ = id => document.getElementById(id);
+const fx = $('catfx');
+const tear = (x) => `<path fill="#6ee7ff" d="M${x} 40q7 10 0 18q-7-8 0-18"/>`;
+const heart = (x, y) => `<path fill="#ff6b81" d="M${x} ${y}q-10-14 0-16t10 8q0-10 10-8t0 16q-10 10-20 0"/>`;
 $('no').onclick = () => {
   $('q').textContent = msgs[count];
   count++;
   $('yes').style.fontSize = (24 + count*7) + 'px';
   $('no').style.fontSize = (24 - count*3.5) + 'px';
+  fx.innerHTML = tear(30) + tear(68);
   if (count === msgs.length) $('no').remove();
 };
 $('yes').onclick = () => {
   $('yes').onclick = null;
   $('q').textContent = 'كنت أعرف 🥰';
+  fx.innerHTML = heart(20,15) + heart(55,8) + heart(78,20);
   $('cover').click();
-  ask.style.opacity = 0;
-  setTimeout(() => ask.remove(), 900);
+  setTimeout(() => { ask.style.opacity = 0; setTimeout(() => ask.remove(), 900); }, 700);
 };
 })();
