@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هدية الكرسمس</title>
+<style>
+body{margin:0;min-height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center;font-family:sans-serif;color:#fff;background:linear-gradient(#07122b,#10234a)}
+h1{color:#f2c46d}
+#gift{font-size:110px;background:none;border:0;cursor:pointer}
+#msg{font-size:20px;line-height:2;padding:0 20px;visibility:hidden}
+.snow{position:fixed;top:-20px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+<body>
+<h1>كرسمس سعيد يا رتاج</h1>
+<button id="gift">🎁</button>
+<p id="msg">هاي هديتي إلج ❤️<br>وجودج بحياتي أحلى شي صار إلي هاي السنة.</p>
+<script>
+document.getElementById('gift').onclick = function(){
+  this.textContent = '💝';
+  document.getElementById('msg').style.visibility = 'visible';
+};
+for (let i = 0; i < 50; i++) {
+  const s = document.createElement('span');
+  s.className = 'snow';
+  s.textContent = '❄';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.fontSize = 8 + Math.random()*14 + 'px';
+  s.style.animationDuration = 5 + Math.random()*8 + 's';
+  s.style.animationDelay = -Math.random()*10 + 's';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
