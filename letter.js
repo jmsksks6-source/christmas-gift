@@ -43,7 +43,6 @@ const scissors = `<svg id="sc" class="art" viewBox="0 0 70 44">
 document.head.insertAdjacentHTML('beforeend', `<style>
 #page{transition:transform .3s ease-out}
 #rope{z-index:6;transition:opacity .8s}
-#letter{left:11%;right:11%;top:18%;bottom:20%;padding:0 14px;background-attachment:local}
 </style>`);
 const page = document.createElement('div');
 page.id = 'page';
@@ -95,6 +94,15 @@ sc.onpointermove = e => {
   }
 };
 
+sc.setAttribute('tabindex', '0');
+sc.setAttribute('role', 'button');
+sc.setAttribute('aria-label', 'قص الظرف');
+sc.onkeydown = e => {
+  if (done || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  done = true; env.classList.add('open'); $('letter').classList.add('show'); $('hint').remove();
+};
+
 // ===== الحبل المرن =====
 const cv = document.createElement('canvas');
 cv.id = 'rope';
@@ -129,6 +137,14 @@ cv.onpointermove = e => {
   }
 };
 cv.onpointerup = cv.onpointercancel = () => finger = null;
+
+document.addEventListener('keydown', e => {
+  if (opened || cv.style.display !== 'block' || e.key !== 'Enter') return;
+  opened = true;
+  page.style.transform = '';
+  page.classList.add('down');
+  cv.remove();
+});
 
 function swing() {
   appear = Math.min(appear + 0.012, 1);

@@ -17,10 +17,6 @@ page.insertAdjacentHTML('beforeend', `<style>
 #songs button{width:50px;height:50px;padding:0;border-radius:50%;border:3px solid #e9dfc8;background-size:cover;background-position:center}
 #songs button.now{border-color:#d63a2f;transform:scale(1.15)}
 #note{text-align:center;color:#fff4e0;font:15px sans-serif;margin-top:4px}
-#env:not(.open){top:52%}
-#hint{top:45%}
-#letter{top:43%;bottom:8%}
-#santa{top:40%}
 </style>
 <div id="player">
   <div id="deck">
@@ -37,6 +33,8 @@ let yt, ready = false, want = false, now = 0;
 ids.forEach((id, i) => {
   const b = document.createElement('button');
   b.style.backgroundImage = `url(${thumb(id)})`;
+  b.setAttribute('aria-label', 'الأغنية ' + (i + 1));
+  b.title = 'الأغنية ' + (i + 1);
   b.onclick = () => play(i);
   $('songs').appendChild(b);
 });
@@ -51,6 +49,8 @@ function play(i) {
 }
 mark();
 
+for (const [k, v] of [['role','button'],['tabindex','0'],['aria-label','تشغيل أو إيقاف الأغنية']]) $('turn').setAttribute(k, v);
+$('turn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('turn').click(); } };
 $('turn').onclick = () => {
   if (!ready) return;
   if (yt.getPlayerState() === 1) yt.pauseVideo();
@@ -65,7 +65,7 @@ window.onYouTubeIframeAPIReady = () => {
       onReady: () => { ready = true; if (want) yt.loadVideoById(ids[now]); },
       onStateChange: e => {
         $('disc').classList.toggle('on', e.data === 1);
-        if (e.data === 1) $('note').textContent = yt.getVideoData().title || '';
+        if (e.data === 1) $('note').textContent = `${now + 1} من ${ids.length} · ${yt.getVideoData().title || ''}`;
         if (e.data === 0) play((now + 1) % ids.length);
       },
       onError: () => $('note').textContent = 'هاي الأغنية ما تشتغل هنا، اختاري غيرها'

@@ -2,7 +2,7 @@
 const page = document.getElementById('page');
 page.insertAdjacentHTML('beforeend', `<style>
 #env,#letter,#hint{z-index:2}
-.d{position:absolute;pointer-events:none;overflow:visible;filter:url(#wob) drop-shadow(3px 4px 1px #0005);stroke:#3b2a22;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.d{position:absolute;pointer-events:none;overflow:visible;filter:drop-shadow(3px 4px 1px #0005);stroke:#3b2a22;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #santa{top:7%;width:190px;animation:fly 14s linear infinite}
 @keyframes fly{from{left:-200px;transform:translateY(20px)}50%{transform:translateY(-12px) rotate(-4deg)}to{left:110%;transform:translateY(20px)}}
 .arm{animation:wave 1.4s ease-in-out infinite alternate;transform-origin:68px 75px}
@@ -10,7 +10,7 @@ page.insertAdjacentHTML('beforeend', `<style>
 .bulb{animation:blink 1.6s infinite alternate}
 @keyframes blink{to{opacity:.35}}
 </style>
-<svg width="0" height="0"><filter id="wob"><feTurbulence baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>`);
+`);
 
 const add = s => page.insertAdjacentHTML('beforeend', s);
 

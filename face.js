@@ -4,8 +4,6 @@ if (!box) return;
 document.head.insertAdjacentHTML('beforeend', `<style>
 #catbox{width:190px!important}
 #kit{width:100%;overflow:visible;stroke:#4a2b20;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-#kit.hop{animation:hop .5s}
-@keyframes hop{35%{transform:translateY(-14px) rotate(-5deg)}70%{transform:rotate(4deg)}}
 #tail{transform-origin:150px 160px;animation:wag 1.3s ease-in-out infinite alternate}
 @keyframes wag{to{transform:rotate(16deg)}}
 </style>`);
@@ -47,11 +45,7 @@ box.innerHTML = `<svg id="kit" viewBox="0 0 200 200">
 const kit = document.getElementById('kit');
 function show(f) {
   document.getElementById('face').innerHTML = f;
-  kit.classList.remove('hop');
-  void kit.getBoundingClientRect();
-  kit.classList.add('hop');
+  kit.animate([{transform:'none'},{transform:'translateY(-10px) rotate(-4deg)'},{transform:'rotate(2deg)'},{transform:'none'}], {duration:320, easing:'ease-out'});
 }
-let n = 0;
-document.getElementById('no').addEventListener('click', () => show(faces[Math.min(++n, faces.length - 1)]));
-document.getElementById('yes').addEventListener('click', () => show(love));
+window.catFace = n => show(n === 'love' ? love : faces[Math.min(n, faces.length - 1)]);
 })();
