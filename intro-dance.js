@@ -41,8 +41,12 @@
   #danceIntro .di-touch-label{font-size:22px;font-weight:bold;margin-top:-2px}
   #danceIntro .di-hint{font:12px/1.7 sans-serif;color:#8b6b53;margin-top:3px}
   #danceIntro .di-tiny{font-size:14px;color:#e7c98f;margin-top:8px}
-  #danceMovie{position:fixed;inset:0;z-index:10000;background:#f3c9e7;display:none;align-items:center;justify-content:center}
-  #danceMovie video{width:100%;height:100%;object-fit:contain;background:#f3c9e7}
+  #danceMovie{position:fixed;inset:0;z-index:10000;background:
+    radial-gradient(ellipse at 20% 20%,#ffffff10 0 2px,transparent 3px) 0 0/26px 26px,#102d27;
+    display:none;align-items:center;justify-content:center;padding:16px}
+  #danceMovie .di-frame{position:relative;width:100%;max-width:min(94vw,94vh*1012/576);aspect-ratio:1012/576;
+    border-radius:4px;box-shadow:0 0 0 7px #f2e7cd,0 0 0 9px #a65b47,7px 10px 0 #091c19aa,0 18px 36px #0007}
+  #danceMovie video{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#f3c9e7}
   #danceMovie .di-fallback{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);border:1px solid #fff8;
     background:#173b31;color:#fff1d6;padding:9px 17px;border-radius:20px;font:16px 'Amiri',serif}
   @media(max-height:620px){
@@ -105,7 +109,7 @@
 
   const movie = document.createElement('div');
   movie.id = 'danceMovie';
-  movie.innerHTML = `<video id="diVideo" playsinline preload="auto"><source src="dance-reference.mp4" type="video/mp4"></video>
+  movie.innerHTML = `<div class="di-frame"><video id="diVideo" playsinline preload="auto"><source src="dance-reference.mp4" type="video/mp4"></video></div>
     <button class="di-fallback" id="diContinue" style="display:none">كمّل للمفاجأة 🎄</button>`;
   document.body.appendChild(movie);
 
