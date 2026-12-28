@@ -11,21 +11,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .art2{overflow:visible;stroke:#3b2a22;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
 </style>`);
 
-let leaves = '';
-for (let i = 0; i < 18; i++) {
-  const a = i*20;
-  leaves += `<path fill="${i % 2 ? '#3d7054' : '#56905f'}" transform="rotate(${a} 60 60)" d="M60 6q20 8 8 30-18-8-8-30"/>`;
-}
-const sock = (pos, col) => `<svg class="art2" style="position:absolute;top:0;${pos};width:64px" viewBox="0 0 60 90">
-<path fill="none" d="M30 0v14"/><path fill="${col}" d="M18 24h26l-1 36q2 24-22 26Q2 84 8 72l11-10z"/>
-<path fill="#f4efe4" d="M14 13h34l-1 14-32 1z"/></svg>`;
 
 const ask = document.createElement('div');
 ask.id = 'ask';
-ask.innerHTML = `${sock('left:16px', '#3d7054')}${sock('right:16px', '#c9853a')}
-<svg class="art2" width="130" viewBox="0 0 120 120">${leaves}
-<g fill="#d63a2f"><circle cx="30" cy="34" r="5"/><circle cx="92" cy="40" r="5"/><circle cx="34" cy="92" r="5"/></g>
-<path fill="#e0ac3c" d="M60 100 38 90l3 22zM60 100l22-10-3 22z"/><circle fill="#e0ac3c" cx="60" cy="100" r="6"/></svg>
+ask.innerHTML = `<img src="art/candy.webp" alt="" style="position:absolute;top:8px;left:12px;width:62px;transform:rotate(-14deg)"><img src="art/ginger.webp" alt="" style="position:absolute;top:8px;right:12px;width:68px;transform:rotate(12deg)">
+<img src="art/holly.webp" alt="" style="width:min(140px,18vh);filter:drop-shadow(3px 5px 4px #0006)">
 <div id="card"><div id="q">توته، تحبيني؟ 🥺</div>
 <div id="btns"><button id="yes">yes</button><button id="no">no</button></div></div>
 <div id="catbox" style="position:relative;width:150px">
