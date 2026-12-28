@@ -30,7 +30,6 @@ ${sock('left:16px', '#3d7054')}${sock('right:16px', '#c9853a')}
 <div id="card"><div id="q">توته، تحبيني؟ 🥺</div>
 <div id="btns"><button id="yes">yes</button><button id="no">no</button></div></div>
 <div id="catbox" style="position:relative;width:150px">
-<img src="cat.jpg" style="width:100%;display:block;filter:drop-shadow(3px 4px 1px #0004)">
 <svg id="catfx" style="position:absolute;inset:0" viewBox="0 0 100 100"></svg>
 </div>`;
 document.body.appendChild(ask);

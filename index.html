@@ -19,7 +19,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div id="cover">دوسي هنا ✨</div>
 <script>
 const c = document.getElementById('c'), x = c.getContext('2d');
-const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
+const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
 c.width = W*d; c.height = H*d;
 x.scale(d, d);
 const rnd = (a, b) => a + Math.random()*(b - a);
@@ -178,6 +178,11 @@ function draw(now) {
       x.globalAlpha = 0.7 + 0.3*Math.sin(time*2 + s.f);
       x.fillStyle = s.color;
       x.fillRect(s.nx, s.ny, s.r, s.r);
+      if (k === 1 && s.f < 0.12) {
+        x.globalAlpha = Math.max(0, Math.sin(time*3 + s.f*50));
+        x.fillRect(s.nx - 4, s.ny, 9, 1);
+        x.fillRect(s.nx, s.ny - 4, 1, 9);
+      }
     }
     x.globalAlpha = 1;
 
@@ -201,7 +206,8 @@ function draw(now) {
           boom = ac.currentTime;
           play(boomS);
           hits = boomS ? boomS.hits.slice() : [0, 0.5, 1, 1.5, 2, 2.5, 3];
-          for (const s of stars) {
+          const weak = (navigator.hardwareConcurrency || 8) <= 4;
+          for (const s of stars.filter((_, n) => !weak || n % 2 === 0)) {
             const a = Math.atan2(s.ny - H*0.3, s.nx - W/2) + rnd(-0.8,0.8), v = rnd(1,10);
             sparks.push({x:s.nx, y:s.ny, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
               life:rnd(1.5,3.5), color:pick(hot)});
@@ -231,16 +237,17 @@ const cover = document.getElementById('cover');
 cover.onclick = async () => {
   ac.resume();
   cover.textContent = '...';
-  await ready;
+  await Promise.race([ready, new Promise(r => setTimeout(r, 6000))]);
   cover.remove();
   requestAnimationFrame(draw);
 };
 </script>
-<script src="letter.js?v=3"></script>
-<script src="decor.js?v=1"></script>
-<script src="player.js?v=2"></script>
-<script src="perf.js?v=1"></script>
-<script src="ask.js?v=2"></script>
-<script src="face.js?v=1"></script>
+<script src="letter.js?v=10"></script>
+<script src="decor.js?v=10"></script>
+<script src="player.js?v=10"></script>
+<script src="perf.js?v=10"></script>
+<script src="ask.js?v=10"></script>
+<script src="face.js?v=10"></script>
+<script src="story.js?v=11"></script>
 </body>
 </html>

@@ -65,7 +65,7 @@ window.onYouTubeIframeAPIReady = () => {
       onReady: () => { ready = true; if (want) yt.loadVideoById(ids[now]); },
       onStateChange: e => {
         $('disc').classList.toggle('on', e.data === 1);
-        if (e.data === 1) $('note').textContent = '';
+        if (e.data === 1) $('note').textContent = yt.getVideoData().title || '';
         if (e.data === 0) play((now + 1) % ids.length);
       },
       onError: () => $('note').textContent = 'هاي الأغنية ما تشتغل هنا، اختاري غيرها'
@@ -74,6 +74,7 @@ window.onYouTubeIframeAPIReady = () => {
 };
 const api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
+api.onerror = () => $('note').textContent = 'ما تحمّل يوتيوب، تأكدي من النت';
 const later = setInterval(() => {
   const rope = document.getElementById('rope');
   if (page.classList.contains('down') || !rope || rope.style.display === 'block') {
