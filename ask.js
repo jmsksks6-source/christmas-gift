@@ -14,8 +14,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 const ask = document.createElement('div');
 ask.id = 'ask';
-ask.innerHTML = `<img src="art/candy.webp" alt="" style="position:absolute;top:8px;left:12px;width:62px;transform:rotate(-14deg)"><img src="art/ginger.webp" alt="" style="position:absolute;top:8px;right:12px;width:68px;transform:rotate(12deg)">
-<img src="art/holly.webp" alt="" style="width:min(140px,18vh);filter:drop-shadow(3px 5px 4px #0006)">
+ask.innerHTML = `<img src="art/candy.webp?v=41" alt="" style="position:absolute;top:8px;left:12px;width:62px;transform:rotate(-14deg)"><img src="art/ginger.webp?v=41" alt="" style="position:absolute;top:8px;right:12px;width:68px;transform:rotate(12deg)">
+<img src="art/holly.webp?v=41" alt="" style="width:min(140px,18vh);filter:drop-shadow(3px 5px 4px #0006)">
 <div id="card"><div id="q">توته، تحبيني؟ 🥺</div>
 <div id="btns"><button id="yes">yes</button><button id="no">no</button></div></div>
 <div id="catbox" style="position:relative;width:150px">
