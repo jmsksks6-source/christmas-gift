@@ -22,6 +22,7 @@ async function pull() {
   try {
     const data = await (await fetch(API, { cache: 'no-store' })).json();
     for (const k in data) if (!(k in waiting)) save.call(localStorage, 'door' + k, data[k]);
+    for (let n = 0; n < 10; n++) if (!(n in data) && !(n in waiting)) localStorage.removeItem('door' + n);
   } catch (e) {}
 }
 pull();
