@@ -102,7 +102,7 @@ setInterval(() => {
   if (played) return;
   const all = [...Array(10).keys()].every(i => localStorage.getItem('door' + i));
   const doors = document.getElementById('doors'), qa = document.getElementById('qa');
-  if (all && doors?.style.display === 'block' && qa.style.display !== 'block') window.treeGate(start);
+  if (all && doors?.style.display === "block" && qa.style.display !== "block") window.treeGate?.(start);
 }, 1000);
 if (location.hash === '#wish') start();
 })();
