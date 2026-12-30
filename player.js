@@ -1,5 +1,5 @@
 (() => {
-const ids = ['KhqNTjbQ71A','fbETbk8zPeA','Rnil5LyK_B0','ywWLuqIhDeE','yESMA3HmDE4','n0G_1mYy-eE','bHrBpBAT3JU'];
+const ids = ['fbETbk8zPeA','KhqNTjbQ71A','Rnil5LyK_B0','ywWLuqIhDeE','yESMA3HmDE4','n0G_1mYy-eE','bHrBpBAT3JU'];
 const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const page = document.getElementById('page');
 page.insertAdjacentHTML('beforeend', `<style>
