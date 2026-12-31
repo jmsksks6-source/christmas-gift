@@ -54,6 +54,11 @@ function openLantern(done) {
   const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
   cv.width = W * d; cv.height = H * d; x.scale(d, d);
   const cold = paper(false), hot = paper(true);
+  const others = Array.from({ length: 34 }, (_, i) => ({
+    x: i % 3 === 0 ? rnd(-.05, .2) : i % 3 === 1 ? rnd(.8, 1.05) : rnd(.2, .8),
+    size: i % 3 === 2 ? rnd(.07, .14) : rnd(.14, .34),
+    wait: rnd(1, 14), dur: rnd(24, 42)
+  })).sort((a, b) => a.size - b.size);
   const base = Math.min(W * .68 / 300, H * .44 / 380);
   let heat = 0, ready = false, press = null, lift = 0, fly = 0, last = performance.now(), called = false;
 
@@ -78,16 +83,34 @@ function openLantern(done) {
     const dt = Math.min((now - last) / 1000, .05), t = now / 1000;
     last = now;
     if (!ready && !fly) heat = Math.max(0, Math.min(1, heat + (press ? dt / 2.5 : -dt / 2)));
-    if (heat === 1 && !ready) { ready = true; if (press) press.y -= 0; text.innerHTML = 'دفى وصار جاهز ✨<br>اسحبيه لفوك وعوفيه'; navigator.vibrate?.(40); }
+    if (heat === 1 && !ready) { ready = true; if (press) press.y -= 0; text.innerHTML = 'دفى فانوسج ✨<br>غمضي عيونج وتمنّي أمنية<br>وبعدين اسحبيه لفوك وطيّريها'; navigator.vibrate?.(40); }
     let px = W / 2 + Math.sin(t * 1.3) * 4, py = H * .58 - lift + Math.sin(t * 2) * 3, s = base * (1 + heat * .05);
     if (fly) {
-      const p = Math.min((now - fly) / 8000, 1), k = p * p * (3 - 2 * p);
+      const p = Math.min((now - fly) / 18000, 1), k = p * p * (3 - 2 * p);
       px = W / 2 + (W * .3) * k + Math.sin(t * 1.6) * 18 * (1 - k);
       py = H * .58 - lift + (H * .1 - H * .58 + lift) * k;
-      s = base * 1.05 * (1 - k) + .012;
-      if (p === 1 && !called) { called = true; done(); setTimeout(() => root.remove(), 2400); }
+      s = base * 1.05 * (1 - k * .82);
+      if (p > .6 && !called) {
+        called = true;
+        text.innerHTML = 'أمنيتج طارت ويا الفوانيس 🤍';
+        const b = document.createElement('button');
+        b.textContent = 'رجوع';
+        b.style.cssText = "position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:20px 'Aref Ruqaa',serif;background:#9e1b1b;color:#fff4e0;border:2px dashed #fff4e0;border-radius:18px;padding:5px 26px";
+        b.onclick = () => { root.remove(); if (button) button.style.display = ''; };
+        root.appendChild(b);
+      }
     }
     x.clearRect(0, 0, W, H);
+    if (fly) {
+      const age = (now - fly) / 1000;
+      for (const o of others) {
+        if (age < o.wait) continue;
+        const q = ((age - o.wait) / o.dur) % 1, os = o.size * base;
+        x.globalAlpha = Math.max(0, Math.min(q * 6, (1 - q) * 4, 1));
+        x.drawImage(hot, o.x * W + Math.sin(t * .6 + o.wait) * 14 - 150 * os, H * (.85 - q * .95) - 190 * os, 300 * os, 380 * os);
+      }
+      x.globalAlpha = 1;
+    }
     const flick = .92 + Math.sin(t * 17) * .04 + Math.sin(t * 29) * .04;
     const R = 260 * s + 14, glow = x.createRadialGradient(px, py, 0, px, py, R);
     glow.addColorStop(0, `rgba(255,170,60,${.55 * heat * flick})`);
