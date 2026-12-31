@@ -2,7 +2,7 @@
 const rnd = (a, b) => a + Math.random() * (b - a);
 const shape = new Path2D('M150 20C250 20 285 90 270 170C258 240 225 300 210 330L90 330C75 300 42 240 30 170C15 90 50 20 150 20Z');
 
-function paper(lit) {
+function paper(lit, name) {
   const c = document.createElement('canvas');
   c.width = 300; c.height = 380;
   const g = c.getContext('2d');
@@ -33,8 +33,8 @@ function paper(lit) {
     g.quadraticCurveTo(150 + o * 165 + rnd(-3, 3), 165, 150 + o * 65 + rnd(-2, 2), 330); g.stroke();
   }
   g.fillStyle = '#8e1f12'; g.textAlign = 'center';
-  g.font = "bold 52px 'Aref Ruqaa', serif"; g.fillText('توته', 150, 165);
-  g.font = '34px serif'; g.fillText('♥', 150, 215);
+  g.font = "bold 40px 'Aref Ruqaa', serif"; if (name) g.fillText(name, 150, 165);
+  g.font = '34px serif'; if (name) g.fillText('♥', 150, 215);
   g.restore();
   g.strokeStyle = 'rgba(80,30,12,.6)';
   for (let n = 0; n < 2; n++) { g.save(); g.translate(rnd(-1, 1), rnd(-1, 1)); g.lineWidth = 1.4; g.stroke(shape); g.restore(); }
@@ -53,7 +53,7 @@ function openLantern(done) {
   const cv = root.querySelector('canvas'), x = cv.getContext('2d'), text = root.querySelector('p');
   const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
   cv.width = W * d; cv.height = H * d; x.scale(d, d);
-  const cold = paper(false), hot = paper(true);
+  const cold = paper(false, 'رافد وتوته'), hot = paper(true, 'رافد وتوته'), blank = paper(true, '');
   const others = Array.from({ length: 34 }, (_, i) => ({
     x: i % 3 === 0 ? rnd(-.05, .2) : i % 3 === 1 ? rnd(.8, 1.05) : rnd(.2, .8),
     size: i % 3 === 2 ? rnd(.07, .14) : rnd(.14, .34),
@@ -90,13 +90,13 @@ function openLantern(done) {
       px = W / 2 + (W * .3) * k + Math.sin(t * 1.6) * 18 * (1 - k);
       py = H * .58 - lift + (H * .1 - H * .58 + lift) * k;
       s = base * 1.05 * (1 - k * .82);
-      if (p > .6 && !called) {
+      if (now - fly > 22000 && !called) {
         called = true;
         text.innerHTML = 'أمنيتج طارت ويا الفوانيس 🤍';
         const b = document.createElement('button');
-        b.textContent = 'رجوع';
+        b.textContent = 'كمّلي ✉️';
         b.style.cssText = "position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:20px 'Aref Ruqaa',serif;background:#9e1b1b;color:#fff4e0;border:2px dashed #fff4e0;border-radius:18px;padding:5px 26px";
-        b.onclick = () => { root.remove(); if (button) button.style.display = ''; };
+        b.onclick = () => { window.showChat(); root.remove(); };
         root.appendChild(b);
       }
     }
@@ -107,7 +107,7 @@ function openLantern(done) {
         if (age < o.wait) continue;
         const q = ((age - o.wait) / o.dur) % 1, os = o.size * base;
         x.globalAlpha = Math.max(0, Math.min(q * 6, (1 - q) * 4, 1));
-        x.drawImage(hot, o.x * W + Math.sin(t * .6 + o.wait) * 14 - 150 * os, H * (.85 - q * .95) - 190 * os, 300 * os, 380 * os);
+        x.drawImage(blank, o.x * W + Math.sin(t * .6 + o.wait) * 14 - 150 * os, H * (.85 - q * .95) - 190 * os, 300 * os, 380 * os);
       }
       x.globalAlpha = 1;
     }
